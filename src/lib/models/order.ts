@@ -23,6 +23,8 @@ export interface IOrder {
   shipping?: number;
   tax?: number;
   inventoryDeducted?: boolean;
+  idempotencyKey?: string;
+  requestFingerprint?: string;
   paymentMethod: string;
   paymentStatus: string;
 }
@@ -107,6 +109,15 @@ const orderSchema = new mongoose.Schema<IOrder>({
     min: 0,
     validate: Number.isFinite
   },
+  idempotencyKey: {
+    type: String,
+    maxlength: 36,
+  },
+  requestFingerprint: {
+    type: String,
+    minlength: 64,
+    maxlength: 64,
+  },
   inventoryDeducted: {
     type: Boolean,
     default: false
@@ -131,6 +142,17 @@ const orderSchema = new mongoose.Schema<IOrder>({
   timestamps: true,
     optimisticConcurrency: true
 });
+
+orderSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    name: 'unique_user_checkout_request',
+    partialFilterExpression: {
+      idempotencyKey: { $type: 'string' },
+    },
+  },
+);
 
 const Order: mongoose.Model<IOrder> =
   (mongoose.models.Order as mongoose.Model<IOrder> | undefined) ??

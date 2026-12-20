@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { createCookies } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -59,7 +58,7 @@ export function LoginForm({ setIsOpen }: LoginFormProps) {
 
     try {
       const res = await fetchData.post("/auth/login", values);
-      await createCookies(res.data.token);
+
       dispatch(setCurrentUser(res.data.user as User));
       dispatch(setAuthenticated(true));
       form.reset();

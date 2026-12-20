@@ -6,7 +6,12 @@ import { totalPrice } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import {
+  getCheckoutKey,
+  clearCheckoutKey,
+} from "@/lib/commerce/browser-checkout";
 import { HiMiniXMark } from "react-icons/hi2";
 import { useDispatch } from "react-redux";
 import Skeleton from "../loader/Skeleton";
@@ -27,6 +32,7 @@ interface OrderSummeryProps {
 const OrderSummery = ({ shippingData, billingData }: OrderSummeryProps) => {
   const [selectedMethod, setSelectedMethod] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionLock = useRef(false);
   const [isClient, setIsClient] = useState(false);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const { cartItems } = useAppSelector((state) => state.cartSlice);
@@ -48,8 +54,9 @@ const OrderSummery = ({ shippingData, billingData }: OrderSummeryProps) => {
   };
 
   const placeOrder = async () => {
-    if (isSubmitting) return;
+    if (submissionLock.current) return;
 
+    submissionLock.current = true;
     setIsSubmitting(true);
 
     try {
@@ -82,7 +89,7 @@ const OrderSummery = ({ shippingData, billingData }: OrderSummeryProps) => {
         billingAddress: billingData,
         paymentMethod: selectedMethod,
         items: cartItems.map(item => ({
-          productId: item._id,
+          productId: String(item._id),
           quantity: item.amount || 1,
           price: item.price
         })),
@@ -90,10 +97,23 @@ const OrderSummery = ({ shippingData, billingData }: OrderSummeryProps) => {
       };
 
 
+      const requestKey = await getCheckoutKey({
+        shippingAddress: orderData.shippingAddress,
+        billingAddress: orderData.billingAddress,
+        paymentMethod: orderData.paymentMethod,
+        items: orderData.items.map(item => ({
+          productId: String(item.productId),
+          quantity: item.quantity,
+        })).sort((a, b) =>
+          String(a.productId).localeCompare(String(b.productId))
+        ),
+      });
+
       const response = await fetch('/api/orders', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Idempotency-Key': requestKey,
         },
         body: JSON.stringify(orderData),
       });
@@ -103,6 +123,8 @@ const OrderSummery = ({ shippingData, billingData }: OrderSummeryProps) => {
       if (!response.ok) {
         throw new Error(data.error || 'Failed to place order');
       }
+
+      clearCheckoutKey();
 
       // Clear cart and redirect on success
       cartItems.forEach(item => dispatch(removeFromCart(item._id)));
@@ -117,6 +139,7 @@ const OrderSummery = ({ shippingData, billingData }: OrderSummeryProps) => {
           : 'Failed to place order'
       );
     } finally {
+      submissionLock.current = false;
       setIsSubmitting(false);
     }
   };

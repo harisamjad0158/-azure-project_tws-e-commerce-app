@@ -38,7 +38,7 @@ export const verifyToken = async (token: string): Promise<JWTPayload | null> => 
   }
 
   try {
-    const { payload } = await jwtVerify(token, getJwtSecret(), { algorithms: ['HS256'] });
+    const { payload } = await jwtVerify(token, getJwtSecret(), { algorithms: ['HS256'], requiredClaims: ['exp'] });
     
     
     // Verify the token has the required fields

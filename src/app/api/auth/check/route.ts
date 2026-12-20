@@ -5,11 +5,11 @@ import dbConnect from "@/lib/db";
 
 export async function GET(request: NextRequest) {
   try {
-    console.log('Checking authentication status');
+
     const auth = await isAuthenticated(request);
     
     if (!auth || !auth.userId) {
-      console.log('No valid authentication found');
+
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
 
@@ -18,11 +18,10 @@ export async function GET(request: NextRequest) {
     const user = await User.findById(auth.userId).select('-password');
     
     if (!user) {
-      console.log('User not found:', auth.userId);
+
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
 
-    console.log('User authenticated:', user._id);
     return NextResponse.json({
       authenticated: true,
       user: {
@@ -32,8 +31,8 @@ export async function GET(request: NextRequest) {
         role: user.role,
       }
     });
-  } catch (error) {
-    console.error('Auth check error:', error);
+  } catch {
+
     return NextResponse.json(
       { error: "Authentication check failed" },
       { status: 401 }

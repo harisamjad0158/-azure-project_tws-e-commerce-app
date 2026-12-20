@@ -15,10 +15,7 @@ export interface AuthState {
 // Define the initial state using that type
 const initialState: AuthState = {
   isAuthenticated: false,
-  currentUser:
-    (typeof window !== "undefined" &&
-      JSON.parse(localStorage.getItem("currentUser") as string)) ||
-    null,
+  currentUser: null,
 };
 
 export const authSlice = createSlice({
@@ -27,6 +24,9 @@ export const authSlice = createSlice({
   reducers: {
     setAuthenticated: (state, action: PayloadAction<boolean>) => {
       state.isAuthenticated = action.payload;
+      if (!action.payload) {
+        state.currentUser = null;
+      }
     },
 
     removeCurrentUser: (state) => {
@@ -35,11 +35,7 @@ export const authSlice = createSlice({
 
     setCurrentUser: (state, action: PayloadAction<User | null>) => {
       state.currentUser = action.payload;
-      if (action.payload) {
-        localStorage.setItem("currentUser", JSON.stringify(action.payload));
-      } else {
-        localStorage.removeItem("currentUser");
-      }
+
     },
   },
 });

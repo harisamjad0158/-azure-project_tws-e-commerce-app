@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { checkoutFingerprint } from '@/lib/commerce/idempotency';
 import type { z } from 'zod';
 
 import Product from '@/lib/models/product';
@@ -45,6 +46,10 @@ function mapAddress(
 export async function createCheckoutOrder(
   userId: string,
   input: CheckoutInput,
+  idempotency?: {
+    key: string;
+    fingerprint: string;
+  },
 ) {
   if (input.paymentMethod !== 'cash on delivery') {
     throw new CheckoutError(
@@ -55,6 +60,30 @@ export async function createCheckoutOrder(
 
   return mongoose.connection.transaction(
     async session => {
+      if (idempotency) {
+        const existing = await Order.findOne({
+          user: userId,
+          idempotencyKey: idempotency.key,
+        }).session(session);
+
+        if (existing) {
+          if (
+            existing.requestFingerprint !==
+            idempotency.fingerprint
+          ) {
+            throw new CheckoutError(
+              'Idempotency key already used for a different request',
+              409,
+            );
+          }
+
+          return {
+            order: existing.toObject(),
+            replayed: true,
+          };
+        }
+      }
+
       const items: {
         product: string;
         quantity: number;
@@ -142,6 +171,10 @@ export async function createCheckoutOrder(
         paymentStatus: 'pending',
         status: 'pending',
         inventoryDeducted: true,
+        ...(idempotency ? {
+          idempotencyKey: idempotency.key,
+          requestFingerprint: idempotency.fingerprint,
+        } : {}),
       });
 
       await order.save({ session });
@@ -151,7 +184,83 @@ export async function createCheckoutOrder(
         { session },
       );
 
-      return order.toObject();
+      return idempotency
+        ? { order: order.toObject(), replayed: false }
+        : order.toObject();
     },
   );
+}
+
+
+export async function createIdempotentCheckout(
+  userId: string,
+  input: CheckoutInput,
+  key: string,
+) {
+  const fingerprint = checkoutFingerprint(input);
+
+  const findExisting = () => Order.findOne({
+    user: userId,
+    idempotencyKey: key,
+  });
+
+  const existingResult = (
+    existing: NonNullable<Awaited<ReturnType<typeof findExisting>>>,
+  ) => {
+    if (existing.requestFingerprint !== fingerprint) {
+      throw new CheckoutError(
+        'Idempotency key already used for a different request',
+        409,
+      );
+    }
+
+    return {
+      order: existing.toObject(),
+      replayed: true,
+    };
+  };
+
+  const existing = await findExisting();
+
+  if (existing) {
+    return existingResult(existing);
+  }
+
+  try {
+    const order = await createCheckoutOrder(
+      userId,
+      input,
+      { key, fingerprint },
+    );
+
+    if (
+      'order' in order &&
+      'replayed' in order
+    ) {
+      return {
+        order: order.order,
+        replayed: order.replayed,
+      };
+    }
+
+    throw new CheckoutError(
+      'Invalid checkout transaction result',
+      500,
+    );
+  } catch (error: unknown) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 11000
+    ) {
+      const committed = await findExisting();
+
+      if (committed) {
+        return existingResult(committed);
+      }
+    }
+
+    throw error;
+  }
 }

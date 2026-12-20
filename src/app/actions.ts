@@ -1,39 +1,27 @@
-"use server";
+'use server';
 
 import { cookies } from 'next/headers';
-
-export async function createCookies(token: string) {
-  const url = new URL(process.env.NEXTAUTH_URL || 'http://localhost:3000');
-  
-  // Log cookie creation
-  console.log('Creating cookie with domain:', url.hostname);
-  
-  (await cookies()).set({
-    name: "token",
-    value: token,
-    httpOnly: false, // Allow client-side access
-    secure: false, // Set to false for HTTP on EC2
-    sameSite: "lax",
-    path: "/",
-    domain: url.hostname === 'localhost' ? 'localhost' : undefined, // Let browser set domain for EC2
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  });
-}
+import { verifyToken } from '@/lib/auth/utils';
+import {
+  SESSION_COOKIE,
+  expiredCookieOptions,
+} from '@/lib/auth/session';
 
 export async function removeCookies() {
-  (await cookies()).delete({
-    name: "token",
-    path: "/",
-  });
-}
+  const store = await cookies();
 
-export async function getCookies(name: string) {
-  const cookieStore = (await cookies());
-  const cookie = await cookieStore.get(name);
-  return cookie;
+  store.set(
+    SESSION_COOKIE,
+    '',
+    expiredCookieOptions(),
+  );
 }
 
 export async function authenticated() {
-  const token = await getCookies("token");
-  return !!token;
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+
+  return token
+    ? Boolean(await verifyToken(token))
+    : false;
 }

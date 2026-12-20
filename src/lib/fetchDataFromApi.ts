@@ -18,42 +18,6 @@ export const axiosInstance = axios.create({
   timeout: 15000,
 });
 
-function getBrowserToken(): string | null {
-  if (typeof document === 'undefined') {
-    return null;
-  }
-
-  const cookie = document.cookie
-    .split(';')
-    .map(value => value.trim())
-    .find(value => value.startsWith('token='));
-
-  if (!cookie) {
-    return null;
-  }
-
-  try {
-    return decodeURIComponent(
-      cookie.slice('token='.length),
-    ) || null;
-  } catch {
-    return null;
-  }
-}
-
-axiosInstance.interceptors.request.use(config => {
-  const token = getBrowserToken();
-
-  if (token && !config.headers.has('Authorization')) {
-    config.headers.set(
-      'Authorization',
-      `Bearer ${token}`,
-    );
-  }
-
-  return config;
-});
-
 const fetchData = {
   get: async (url: string, params = {}) => {
     return axiosInstance.get(url, { params });

@@ -1,6 +1,5 @@
 "use client";
 
-import { createCookies } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -53,14 +52,12 @@ const SignupForm = ({ setIsOpen }: SignupFormProps) => {
     setIsLoading(true);
 
     try {
-      console.log('Submitting registration form:', values);
-      const res = await fetchData.post("/auth/register", values);
-      console.log('Registration response:', res.data);
 
-      if (res.data.token) {
+      const res = await fetchData.post("/auth/register", values);
+
+      if (res.data.success && res.data.user) {
         // First set the cookie
-        await createCookies(res.data.token);
-        
+
         // Then update the auth state
         dispatch(setAuthenticated(true));
         dispatch(setCurrentUser(res.data.user));

@@ -1,4 +1,12 @@
 import {
+  idempotencyKeySchema,
+} from '@/lib/commerce/idempotency';
+
+import {
+  ensureCheckoutIndex,
+} from '@/lib/commerce/order-index';
+
+import {
   NextRequest,
   NextResponse,
 } from 'next/server';
@@ -17,7 +25,7 @@ import {
 
 import {
   CheckoutError,
-  createCheckoutOrder,
+  createIdempotentCheckout,
 } from '@/lib/commerce/checkout-service';
 
 function handleOrderError(error: unknown) {
@@ -127,17 +135,44 @@ export async function POST(request: NextRequest) {
       return apiError('Unsupported payment method', 400);
     }
 
+    const key = idempotencyKeySchema.safeParse(
+      request.headers.get('Idempotency-Key'),
+    );
+
+    if (!key.success) {
+      return apiError(
+        'Valid Idempotency-Key header required',
+        400,
+      );
+    }
+
     await dbConnect();
 
-    const order = await createCheckoutOrder(
+    try {
+      await ensureCheckoutIndex();
+    } catch {
+      return apiError(
+        'Checkout temporarily unavailable',
+        503,
+      );
+    }
+
+    const result = await createIdempotentCheckout(
       auth.userId,
       parsed.data,
+      key.data.toLowerCase(),
     );
 
     return NextResponse.json({
       message: 'Order created successfully',
-      order,
-    }, { status: 201 });
+      order: result.order,
+      replayed: result.replayed,
+    }, {
+      status: result.replayed ? 200 : 201,
+      headers: {
+        'Cache-Control': 'no-store',
+      },
+    });
   } catch (error: unknown) {
     return handleOrderError(error);
   }
