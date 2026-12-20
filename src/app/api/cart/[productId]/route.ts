@@ -1,81 +1,140 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Cart from '@/lib/models/cart';
+import Product from '@/lib/models/product';
 import { requireAuth } from '@/lib/auth/utils';
+import { apiError } from '@/lib/api/errors';
+import {
+  productIdSchema,
+  cartQuantitySchema,
+  moneySchema,
+} from '@/lib/validation/commerce';
+import {
+  calculateTotal,
+  hasAvailableStock,
+} from '@/lib/commerce/pricing';
+import {
+  handleCartError,
+} from '@/lib/commerce/cart-service';
 
-// Update cart item quantity
+type RouteContext = {
+  params: Promise<{ productId: string }>;
+};
+
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ productId: string }> }
+  { params }: RouteContext,
 ) {
-  const { productId } = await params;
   try {
     const auth = await requireAuth(request);
+
+    const id = productIdSchema.safeParse(
+      (await params).productId,
+    );
+
+    if (!id.success) {
+      return apiError('Invalid product identifier', 400);
+    }
+
+    const parsed = cartQuantitySchema.safeParse(
+      await request.json(),
+    );
+
+    if (!parsed.success) {
+      return apiError('Invalid quantity payload', 400);
+    }
+
+    const { quantity } = parsed.data;
+
     await dbConnect();
-    
-    const body = await request.json();
-    const { quantity } = body;
-    
-    const cart = await Cart.findOne({ user: auth.userId });
+
+    const cart = await Cart.findOne({
+      user: auth.userId,
+    });
+
     if (!cart) {
-      return NextResponse.json(
-        { error: 'Cart not found' },
-        { status: 404 }
-      );
+      return apiError('Cart not found', 404);
     }
-    
-    const itemIndex = cart.items.findIndex(
-      item => item.product.toString() === productId
+
+    const item = cart.items.find(
+      item => item.product === id.data,
     );
-    
-    if (itemIndex === -1) {
-      return NextResponse.json(
-        { error: 'Item not found in cart' },
-        { status: 404 }
-      );
+
+    if (!item) {
+      return apiError('Item not found in cart', 404);
     }
-    
-    cart.items[itemIndex].quantity = quantity;
+
+    const product = await Product.findOne({
+      originalId: id.data,
+    });
+
+    if (!product) {
+      return apiError('Product not found', 404);
+    }
+
+    if (!hasAvailableStock(quantity, product.amount)) {
+      return apiError('Insufficient inventory', 409);
+    }
+
+    const price = moneySchema.safeParse(product.price);
+
+    if (!price.success) {
+      return apiError('Product unavailable', 409);
+    }
+
+    item.quantity = quantity;
+    item.price = price.data;
+
+    cart.total = calculateTotal(cart.items);
+
     await cart.save();
-    
+
     return NextResponse.json(cart);
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: error.message === 'Authentication required' ? 401 : 500 }
-    );
+  } catch (error: unknown) {
+    return handleCartError(error);
   }
 }
 
-// Remove item from cart
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ productId: string }> }
+  { params }: RouteContext,
 ) {
-  const { productId } = await params;
   try {
     const auth = await requireAuth(request);
-    await dbConnect();
-    
-    const cart = await Cart.findOne({ user: auth.userId });
-    if (!cart) {
-      return NextResponse.json(
-        { error: 'Cart not found' },
-        { status: 404 }
-      );
+
+    const id = productIdSchema.safeParse(
+      (await params).productId,
+    );
+
+    if (!id.success) {
+      return apiError('Invalid product identifier', 400);
     }
-    
-    cart.items = cart.items.filter(
-      item => item.product.toString() !== productId
+
+    await dbConnect();
+
+    const cart = await Cart.findOne({
+      user: auth.userId,
+    });
+
+    if (!cart) {
+      return apiError('Cart not found', 404);
+    }
+
+    const remaining = cart.items.filter(
+      item => item.product !== id.data,
     );
-    
+
+    if (remaining.length === cart.items.length) {
+      return NextResponse.json(cart);
+    }
+
+    cart.items = remaining;
+    cart.total = calculateTotal(cart.items);
+
     await cart.save();
-    
+
     return NextResponse.json(cart);
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: error.message === 'Authentication required' ? 401 : 500 }
-    );
+  } catch (error: unknown) {
+    return handleCartError(error);
   }
 }

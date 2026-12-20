@@ -1,64 +1,125 @@
-import { NextResponse, NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Product from '@/lib/models/product';
 import { requireAuth } from '@/lib/auth/utils';
 
+import {
+  productCreateSchema,
+  productQuerySchema,
+  escapeRegex,
+} from '@/lib/validation/product';
+
+import {
+  apiError,
+  handleApiError,
+} from '@/lib/api/errors';
+
+interface ProductFilter {
+  $or?: Array<{
+    title?: RegExp;
+    description?: RegExp;
+  }>;
+  shop_category?: string;
+  categories?: { $in: string[] };
+  colors?: { $in: string[] };
+  price?: {
+    $gte?: number;
+    $lte?: number;
+  };
+}
+
 export async function GET(request: NextRequest) {
   try {
-    await dbConnect();
-    
-    const { searchParams } = new URL(request.url);
-    const query: any = {};
-    
-    // Search by title or description
-    if (searchParams.has('search')) {
-      const searchRegex = new RegExp(searchParams.get('search') as string, 'i');
+    const params = new URL(request.url).searchParams;
+
+    const parsed = productQuerySchema.safeParse(
+      Object.fromEntries(params.entries())
+    );
+
+    if (!parsed.success) {
+      return apiError('Invalid product query', 400);
+    }
+
+    const {
+      page,
+      limit,
+      search,
+      shop_category,
+      categories,
+      color,
+      minPrice,
+      maxPrice,
+      sort,
+    } = parsed.data;
+
+    const query: ProductFilter = {};
+
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), 'i');
+
       query.$or = [
-        { title: searchRegex },
-        { description: searchRegex }
+        { title: regex },
+        { description: regex },
       ];
     }
-    
-    // Filter by shop category
-    if (searchParams.has('shop_category')) {
-      query.shop_category = searchParams.get('shop_category');
-    }
-    
-    // Filter by categories
-    if (searchParams.has('categories')) {
-      const categories = searchParams.get('categories')?.split(',') || [];
-      query.categories = { $in: categories };
+
+    if (shop_category) {
+      query.shop_category = shop_category;
     }
 
-    // Filter by price range
-    if (searchParams.has('minPrice') || searchParams.has('maxPrice')) {
+    if (categories) {
+      const values = categories
+        .split(',')
+        .map(value => value.trim())
+        .filter(Boolean);
+
+      if (values.length > 0) {
+        query.categories = { $in: values };
+      }
+    }
+
+    if (color) {
+      const values = color
+        .split(',')
+        .map(value => value.trim())
+        .filter(Boolean);
+
+      if (values.length > 0) {
+        query.colors = { $in: values };
+      }
+    }
+
+    if (
+      minPrice !== undefined ||
+      maxPrice !== undefined
+    ) {
       query.price = {};
-      if (searchParams.has('minPrice')) {
-        query.price.$gte = parseFloat(searchParams.get('minPrice') as string);
+
+      if (minPrice !== undefined) {
+        query.price.$gte = minPrice;
       }
-      if (searchParams.has('maxPrice')) {
-        query.price.$lte = parseFloat(searchParams.get('maxPrice') as string);
+
+      if (maxPrice !== undefined) {
+        query.price.$lte = maxPrice;
       }
     }
 
-    // Pagination
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '10');
-    const skip = (page - 1) * limit;
+    const [field, order] = sort.split(':');
 
-    // Sorting
-    let sort: any = { createdAt: -1 };
-    if (searchParams.has('sort')) {
-      const [field, order] = (searchParams.get('sort') as string).split(':');
-      sort = { [field]: order === 'desc' ? -1 : 1 };
-    }
+    const sortOptions: Record<string, 1 | -1> = {
+      [field]: order === 'desc' ? -1 : 1,
+      _id: 1,
+    };
 
-    const products = await Product.find(query)
-      .sort(sort)
-      .skip(skip)
-      .limit(limit);
+    await dbConnect();
 
-    const total = await Product.countDocuments(query);
+    const [products, total] = await Promise.all([
+      Product.find(query)
+        .sort(sortOptions)
+        .skip((page - 1) * limit)
+        .limit(limit),
+      Product.countDocuments(query),
+    ]);
 
     return NextResponse.json({
       products,
@@ -66,39 +127,36 @@ export async function GET(request: NextRequest) {
         total,
         page,
         limit,
-        pages: Math.ceil(total / limit)
-      }
+        pages: Math.ceil(total / limit),
+      },
     });
-  } catch (error) {
-    console.error('Error fetching products:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch products' },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error);
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const auth = await requireAuth(request);
+
     if (auth.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 403 }
-      );
+      return apiError('Forbidden', 403);
+    }
+
+    const parsed = productCreateSchema.safeParse(
+      await request.json()
+    );
+
+    if (!parsed.success) {
+      return apiError('Invalid product data', 400);
     }
 
     await dbConnect();
 
-    const body = await request.json();
-    const product = await Product.create(body);
+    const product = await Product.create(parsed.data);
 
     return NextResponse.json(product, { status: 201 });
-  } catch (error: any) {
-    console.error('Error creating product:', error);
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: error.message === 'Authentication required' ? 401 : 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error);
   }
 }

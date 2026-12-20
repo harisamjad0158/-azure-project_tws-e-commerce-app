@@ -46,6 +46,7 @@ export const productQuerySchema = z.object({
   search: z.string().trim().max(200).optional(),
   shop_category: textField.optional(),
   categories: z.string().max(1000).optional(),
+  color: z.string().trim().min(1).max(1000).optional(),
   minPrice: optionalPrice,
   maxPrice: optionalPrice,
   sort: z.enum([

@@ -1,40 +1,46 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
 import dbConnect from '@/lib/db';
 import Product from '@/lib/models/product';
+import { apiError, handleApiError } from '@/lib/api/errors';
+
+const slugSchema = z.string()
+  .trim()
+  .min(1)
+  .max(200);
 
 export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ slug: string }> }
+  _request: Request,
+  { params }: { params: Promise<{ slug: string }> },
 ) {
   try {
-    await dbConnect();
-    
-    const { slug } = await params;
-    
-    // First try to find by originalId (which is used as slug)
-    let product = await Product.findOne({ originalId: slug });
-    
-    // If not found by originalId, try by _id
-    if (!product) {
-      // Only try to find by _id if the slug looks like a MongoDB ObjectId
-      if (/^[0-9a-fA-F]{24}$/.test(slug)) {
-        product = await Product.findById(slug);
-      }
-    }
-    
-    if (!product) {
-      return NextResponse.json(
-        { error: 'Product not found' },
-        { status: 404 }
-      );
-    }
-    
-    return NextResponse.json(product);
-  } catch (error) {
-    console.error('Error fetching single product:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch product' },
-      { status: 500 }
+    const parsed = slugSchema.safeParse(
+      (await params).slug,
     );
+
+    if (!parsed.success) {
+      return apiError('Invalid product identifier', 400);
+    }
+
+    const slug = parsed.data;
+
+    await dbConnect();
+
+    let product = await Product.findOne({
+      originalId: slug,
+    });
+
+    if (!product && /^[0-9a-fA-F]{24}$/.test(slug)) {
+      product = await Product.findById(slug);
+    }
+
+    if (!product) {
+      return apiError('Product not found', 404);
+    }
+
+    return NextResponse.json(product);
+  } catch (error: unknown) {
+    return handleApiError(error);
   }
 }

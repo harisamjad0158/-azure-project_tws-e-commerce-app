@@ -59,6 +59,7 @@ const SortBy = ({ sortingOptions = defaultOptions }: SortByProps) => {
 
     params.set("sort", splitValue[0]);
     params.set("order", splitValue[1]);
+    params.set("page", "1");
 
     router.push(`${pathname}?${params.toString()}`);
   };

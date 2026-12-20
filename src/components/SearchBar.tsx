@@ -51,7 +51,7 @@ const SearchBarForm = ({
     if (selectedShop === "Select Shop" || !selectedShop) {
       return;
     } else {
-      router.push(`/shops/${selectedShop}?q=${searchValue}`);
+      router.push(`/shops/${selectedShop}?q=${encodeURIComponent(searchValue.trim())}`);
       if (!setIsSearchOpen) return;
       setIsSearchOpen(false);
     }

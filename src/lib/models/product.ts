@@ -14,12 +14,18 @@ const productSchema = new mongoose.Schema({
     type: String, 
     required: true 
   },
-  price: { 
-    type: Number, 
-    required: true 
+  price: {
+    type: Number,
+    required: true,
+    min: 0,
+    max: 1000000,
+    validate: Number.isFinite
   },
-  oldPrice: { 
-    type: Number 
+  oldPrice: {
+    type: Number,
+    min: 0,
+    max: 1000000,
+    validate: Number.isFinite
   },
   categories: [{ 
     type: String 
@@ -27,17 +33,24 @@ const productSchema = new mongoose.Schema({
   image: [{ 
     type: String 
   }],
-  rating: { 
-    type: Number, 
-    default: 0 
+  rating: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 5,
+    validate: Number.isFinite
   },
   sales: {
     type: Number,
-    default: 0
+    default: 0,
+    min: 0,
+    validate: Number.isSafeInteger
   },
-  amount: { 
-    type: Number, 
-    required: true 
+  amount: {
+    type: Number,
+    required: true,
+    min: 0,
+    validate: Number.isSafeInteger
   },
   shop_category: { 
     type: String, 

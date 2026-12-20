@@ -18,6 +18,11 @@ export interface IOrder {
     postalCode: string;
     country: string;
   };
+  billingAddress?: IOrder['shippingAddress'];
+  subtotal?: number;
+  shipping?: number;
+  tax?: number;
+  inventoryDeducted?: boolean;
   paymentMethod: string;
   paymentStatus: string;
 }
@@ -29,14 +34,25 @@ const orderItemSchema = new mongoose.Schema<IOrderItem>({
     required: true
   },
   quantity: {
-    type: Number,
-    required: true,
-    min: 1
-  },
+      type: Number,
+      required: true,
+      min: 1,
+      max: 100,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: 'Quantity must be an integer'
+      }
+    },
   price: {
-    type: Number,
-    required: true
-  }
+      type: Number,
+      required: true,
+      min: 0,
+      max: 1000000,
+      validate: {
+        validator: Number.isFinite,
+        message: 'Price must be finite'
+      }
+    }
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema<IOrder>({
@@ -45,17 +61,55 @@ const orderSchema = new mongoose.Schema<IOrder>({
     required: true,
     ref: 'User'
   },
-  items: [orderItemSchema],
+  items: {
+      type: [orderItemSchema],
+      validate: {
+        validator: (items: IOrderItem[]) =>
+          items.length >= 1 &&
+          items.length <= 100 &&
+          new Set(items.map(item => item.product)).size
+            === items.length,
+        message: 'Invalid or duplicate order items'
+      }
+    },
   total: {
-    type: Number,
-    required: true
-  },
+      type: Number,
+      required: true,
+      min: 0,
+      validate: Number.isFinite
+    },
   shippingAddress: {
     fullName: { type: String, required: true },
     address: { type: String, required: true },
     city: { type: String, required: true },
     postalCode: { type: String, required: true },
     country: { type: String, required: true }
+  },
+  billingAddress: {
+    fullName: { type: String },
+    address: { type: String },
+    city: { type: String },
+    postalCode: { type: String },
+    country: { type: String }
+  },
+  subtotal: {
+    type: Number,
+    min: 0,
+    validate: Number.isFinite
+  },
+  shipping: {
+    type: Number,
+    min: 0,
+    validate: Number.isFinite
+  },
+  tax: {
+    type: Number,
+    min: 0,
+    validate: Number.isFinite
+  },
+  inventoryDeducted: {
+    type: Boolean,
+    default: false
   },
   paymentMethod: {
     type: String,
@@ -74,7 +128,8 @@ const orderSchema = new mongoose.Schema<IOrder>({
     default: 'pending'
   }
 }, {
-  timestamps: true
+  timestamps: true,
+    optimisticConcurrency: true
 });
 
 const Order: mongoose.Model<IOrder> =

@@ -35,7 +35,7 @@ const defaultOptions = [
     name: "Popularity",
     value: "popularity",
     sortField: "rating",
-    order: "asc",
+    order: "desc",
   },
 ];
 
@@ -47,11 +47,16 @@ const SortByMobile = () => {
   const dispatch = useDispatch();
 
   const handleValueChange = (value: string) => {
-    const splitValue = value.split("_");
+    const option = defaultOptions.find(
+      item => item.value === value
+    );
+
+    if (!option) return;
     const params = new URLSearchParams(searchParams.toString());
 
-    params.set("sort", splitValue[0]);
-    params.set("order", splitValue[1]);
+    params.set("sort", option.sortField);
+    params.set("order", option.order);
+    params.set("page", "1");
 
     router.push(`${pathname}?${params.toString()}`);
     setSelectedValue(value);
@@ -63,7 +68,11 @@ const SortByMobile = () => {
     const orderParam = searchParams.get("order");
 
     if (sortParam && orderParam) {
-      const selectedValue = `${sortParam}_${orderParam}`;
+      const selectedValue = defaultOptions.find(
+        option =>
+          option.sortField === sortParam &&
+          option.order === orderParam
+      )?.value ?? "";
       setSelectedValue(selectedValue);
     }
   }, [searchParams]);

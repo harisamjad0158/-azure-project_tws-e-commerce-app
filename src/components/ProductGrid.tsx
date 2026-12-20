@@ -1,3 +1,4 @@
+import { buildProductQuery } from "@/lib/validation/product-query";
 import fetchData from "@/lib/fetchDataFromApi";
 import layoutSettings from "@/lib/layoutSettings";
 import NoProductFound from "./NoProductFound";
@@ -17,21 +18,15 @@ const ProductGrid = async ({ params, searchParams }: CategoryPageProps) => {
   try {
     const { shop, category } = params;
     
-    const queryParams = {
-      page: searchParams?.page || "1",
-      q: searchParams?.q || "",
-      sort: searchParams?.sort || "",
-      order: searchParams?.order || "",
-      color: searchParams?.color || "",
-      minPrice: searchParams?.minPrice || "",
-      maxPrice: searchParams?.maxPrice || "",
-      shop_category: shop,
-      ...(category && { categories: category })
-    };
+    const queryParams = buildProductQuery(
+      searchParams,
+      shop,
+      category,
+    );
 
     const res = await fetchData.get('/products', queryParams);
     const products = (res.data?.products || []) as AllProduct[];
-    const totalCount = res.data?.total || 0;
+    const totalCount = res.data?.pagination?.total ?? 0;
     const settings = layoutSettings?.[shop] || { productCardVariants: 'style-1' };
 
     if (products.length === 0) {
@@ -51,8 +46,8 @@ const ProductGrid = async ({ params, searchParams }: CategoryPageProps) => {
         </div>
         <Paginations
           totalCount={totalCount}
-          currentPage={Number(queryParams.page)}
-          totalPages={Math.ceil(totalCount / 10)}
+          currentPage={res.data?.pagination?.page ?? Number(queryParams.page)}
+          totalPages={res.data?.pagination?.pages ?? 0}
         />
       </>
     );
