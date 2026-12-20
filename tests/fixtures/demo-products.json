@@ -1,0 +1,962 @@
+[
+    {
+        "originalId":  "demo-gadgets-001",
+        "title":  "Demo Electronic Accessory 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  49.99,
+        "oldPrice":  59.99,
+        "amount":  30,
+        "shop_category":  "gadgets",
+        "categories":  [
+                           "gadgets"
+                       ],
+        "image":  [
+                      "/gadgetsImages/300mbpsWiFiRouter.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-gadgets-002",
+        "title":  "Demo Electronic Accessory 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  51.99,
+        "oldPrice":  62.39,
+        "amount":  35,
+        "shop_category":  "gadgets",
+        "categories":  [
+                           "gadgets"
+                       ],
+        "image":  [
+                      "/gadgetsImages/AamazfitGTR3.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-gadgets-003",
+        "title":  "Demo Electronic Accessory 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  53.99,
+        "oldPrice":  64.79,
+        "amount":  40,
+        "shop_category":  "gadgets",
+        "categories":  [
+                           "gadgets"
+                       ],
+        "image":  [
+                      "/gadgetsImages/AamazfitVerge.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-gadgets-004",
+        "title":  "Demo Electronic Accessory 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  55.99,
+        "oldPrice":  67.19,
+        "amount":  45,
+        "shop_category":  "gadgets",
+        "categories":  [
+                           "gadgets"
+                       ],
+        "image":  [
+                      "/gadgetsImages/AmaazfitBipU.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-gadgets-005",
+        "title":  "Demo Electronic Accessory 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  57.99,
+        "oldPrice":  69.59,
+        "amount":  50,
+        "shop_category":  "gadgets",
+        "categories":  [
+                           "gadgets"
+                       ],
+        "image":  [
+                      "/gadgetsImages/AmaazfitT-Rex.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-clothing-001",
+        "title":  "Demo Clothing Item 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  29.99,
+        "oldPrice":  35.99,
+        "amount":  30,
+        "shop_category":  "clothing",
+        "categories":  [
+                           "clothing"
+                       ],
+        "image":  [
+                      "/clothingImages/blazer1.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-clothing-002",
+        "title":  "Demo Clothing Item 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  31.99,
+        "oldPrice":  38.39,
+        "amount":  35,
+        "shop_category":  "clothing",
+        "categories":  [
+                           "clothing"
+                       ],
+        "image":  [
+                      "/clothingImages/blazer2.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-clothing-003",
+        "title":  "Demo Clothing Item 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  33.99,
+        "oldPrice":  40.79,
+        "amount":  40,
+        "shop_category":  "clothing",
+        "categories":  [
+                           "clothing"
+                       ],
+        "image":  [
+                      "/clothingImages/blazer3.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-clothing-004",
+        "title":  "Demo Clothing Item 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  35.99,
+        "oldPrice":  43.19,
+        "amount":  45,
+        "shop_category":  "clothing",
+        "categories":  [
+                           "clothing"
+                       ],
+        "image":  [
+                      "/clothingImages/blazer4.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-clothing-005",
+        "title":  "Demo Clothing Item 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  37.99,
+        "oldPrice":  45.59,
+        "amount":  50,
+        "shop_category":  "clothing",
+        "categories":  [
+                           "clothing"
+                       ],
+        "image":  [
+                      "/clothingImages/blazer5.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-grocery-001",
+        "title":  "Demo Grocery Product 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  4.99,
+        "oldPrice":  5.99,
+        "amount":  30,
+        "shop_category":  "grocery",
+        "categories":  [
+                           "grocery"
+                       ],
+        "image":  [
+                      "/groceryImages/apple.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-grocery-002",
+        "title":  "Demo Grocery Product 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  6.99,
+        "oldPrice":  8.39,
+        "amount":  35,
+        "shop_category":  "grocery",
+        "categories":  [
+                           "grocery"
+                       ],
+        "image":  [
+                      "/groceryImages/arlamilk.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-grocery-003",
+        "title":  "Demo Grocery Product 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  8.99,
+        "oldPrice":  10.79,
+        "amount":  40,
+        "shop_category":  "grocery",
+        "categories":  [
+                           "grocery"
+                       ],
+        "image":  [
+                      "/groceryImages/baby-spinach.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-grocery-004",
+        "title":  "Demo Grocery Product 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  10.99,
+        "oldPrice":  13.19,
+        "amount":  45,
+        "shop_category":  "grocery",
+        "categories":  [
+                           "grocery"
+                       ],
+        "image":  [
+                      "/groceryImages/bananas.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-grocery-005",
+        "title":  "Demo Grocery Product 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  12.99,
+        "oldPrice":  15.59,
+        "amount":  50,
+        "shop_category":  "grocery",
+        "categories":  [
+                           "grocery"
+                       ],
+        "image":  [
+                      "/groceryImages/barneybutter.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-medicine-001",
+        "title":  "Demo Healthcare Product 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  9.99,
+        "oldPrice":  11.99,
+        "amount":  30,
+        "shop_category":  "medicine",
+        "categories":  [
+                           "medicine"
+                       ],
+        "image":  [
+                      "/medicineImages/medicine1.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-medicine-002",
+        "title":  "Demo Healthcare Product 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  11.99,
+        "oldPrice":  14.39,
+        "amount":  35,
+        "shop_category":  "medicine",
+        "categories":  [
+                           "medicine"
+                       ],
+        "image":  [
+                      "/medicineImages/medicine10.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-medicine-003",
+        "title":  "Demo Healthcare Product 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  13.99,
+        "oldPrice":  16.79,
+        "amount":  40,
+        "shop_category":  "medicine",
+        "categories":  [
+                           "medicine"
+                       ],
+        "image":  [
+                      "/medicineImages/medicine11.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-medicine-004",
+        "title":  "Demo Healthcare Product 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  15.99,
+        "oldPrice":  19.19,
+        "amount":  45,
+        "shop_category":  "medicine",
+        "categories":  [
+                           "medicine"
+                       ],
+        "image":  [
+                      "/medicineImages/medicine12.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-medicine-005",
+        "title":  "Demo Healthcare Product 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  17.99,
+        "oldPrice":  21.59,
+        "amount":  50,
+        "shop_category":  "medicine",
+        "categories":  [
+                           "medicine"
+                       ],
+        "image":  [
+                      "/medicineImages/medicine13.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bags-001",
+        "title":  "Demo Everyday Bag 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  24.99,
+        "oldPrice":  29.99,
+        "amount":  30,
+        "shop_category":  "bags",
+        "categories":  [
+                           "bags"
+                       ],
+        "image":  [
+                      "/bagsImages/bag1.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bags-002",
+        "title":  "Demo Everyday Bag 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  26.99,
+        "oldPrice":  32.39,
+        "amount":  35,
+        "shop_category":  "bags",
+        "categories":  [
+                           "bags"
+                       ],
+        "image":  [
+                      "/bagsImages/bag10.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bags-003",
+        "title":  "Demo Everyday Bag 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  28.99,
+        "oldPrice":  34.79,
+        "amount":  40,
+        "shop_category":  "bags",
+        "categories":  [
+                           "bags"
+                       ],
+        "image":  [
+                      "/bagsImages/bag11.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bags-004",
+        "title":  "Demo Everyday Bag 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  30.99,
+        "oldPrice":  37.19,
+        "amount":  45,
+        "shop_category":  "bags",
+        "categories":  [
+                           "bags"
+                       ],
+        "image":  [
+                      "/bagsImages/bag12.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bags-005",
+        "title":  "Demo Everyday Bag 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  32.99,
+        "oldPrice":  39.59,
+        "amount":  50,
+        "shop_category":  "bags",
+        "categories":  [
+                           "bags"
+                       ],
+        "image":  [
+                      "/bagsImages/bag13.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-makeup-001",
+        "title":  "Demo Beauty Product 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  12.99,
+        "oldPrice":  15.59,
+        "amount":  30,
+        "shop_category":  "makeup",
+        "categories":  [
+                           "makeup"
+                       ],
+        "image":  [
+                      "/makeupImages/makeup1.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-makeup-002",
+        "title":  "Demo Beauty Product 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  14.99,
+        "oldPrice":  17.99,
+        "amount":  35,
+        "shop_category":  "makeup",
+        "categories":  [
+                           "makeup"
+                       ],
+        "image":  [
+                      "/makeupImages/makeup10.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-makeup-003",
+        "title":  "Demo Beauty Product 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  16.99,
+        "oldPrice":  20.39,
+        "amount":  40,
+        "shop_category":  "makeup",
+        "categories":  [
+                           "makeup"
+                       ],
+        "image":  [
+                      "/makeupImages/makeup11.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-makeup-004",
+        "title":  "Demo Beauty Product 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  18.99,
+        "oldPrice":  22.79,
+        "amount":  45,
+        "shop_category":  "makeup",
+        "categories":  [
+                           "makeup"
+                       ],
+        "image":  [
+                      "/makeupImages/makeup12.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-makeup-005",
+        "title":  "Demo Beauty Product 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  20.99,
+        "oldPrice":  25.19,
+        "amount":  50,
+        "shop_category":  "makeup",
+        "categories":  [
+                           "makeup"
+                       ],
+        "image":  [
+                      "/makeupImages/makeup13.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-books-001",
+        "title":  "Demo Reading Collection 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  14.99,
+        "oldPrice":  17.99,
+        "amount":  30,
+        "shop_category":  "books",
+        "categories":  [
+                           "books"
+                       ],
+        "image":  [
+                      "/books/book1.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-books-002",
+        "title":  "Demo Reading Collection 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  16.99,
+        "oldPrice":  20.39,
+        "amount":  35,
+        "shop_category":  "books",
+        "categories":  [
+                           "books"
+                       ],
+        "image":  [
+                      "/books/book10.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-books-003",
+        "title":  "Demo Reading Collection 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  18.99,
+        "oldPrice":  22.79,
+        "amount":  40,
+        "shop_category":  "books",
+        "categories":  [
+                           "books"
+                       ],
+        "image":  [
+                      "/books/book11.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-books-004",
+        "title":  "Demo Reading Collection 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  20.99,
+        "oldPrice":  25.19,
+        "amount":  45,
+        "shop_category":  "books",
+        "categories":  [
+                           "books"
+                       ],
+        "image":  [
+                      "/books/book12.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-books-005",
+        "title":  "Demo Reading Collection 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  22.99,
+        "oldPrice":  27.59,
+        "amount":  50,
+        "shop_category":  "books",
+        "categories":  [
+                           "books"
+                       ],
+        "image":  [
+                      "/books/book13.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bakery-001",
+        "title":  "Demo Bakery Product 1",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  3.99,
+        "oldPrice":  4.79,
+        "amount":  30,
+        "shop_category":  "bakery",
+        "categories":  [
+                           "bakery"
+                       ],
+        "image":  [
+                      "/bakeryImages/bakery1.png"
+                  ],
+        "rating":  3.8,
+        "sales":  10,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bakery-002",
+        "title":  "Demo Bakery Product 2",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  5.99,
+        "oldPrice":  7.19,
+        "amount":  35,
+        "shop_category":  "bakery",
+        "categories":  [
+                           "bakery"
+                       ],
+        "image":  [
+                      "/bakeryImages/bakery10.png"
+                  ],
+        "rating":  4.1,
+        "sales":  20,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bakery-003",
+        "title":  "Demo Bakery Product 3",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  7.99,
+        "oldPrice":  9.59,
+        "amount":  40,
+        "shop_category":  "bakery",
+        "categories":  [
+                           "bakery"
+                       ],
+        "image":  [
+                      "/bakeryImages/bakery11.png"
+                  ],
+        "rating":  4.4,
+        "sales":  30,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bakery-004",
+        "title":  "Demo Bakery Product 4",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  9.99,
+        "oldPrice":  11.99,
+        "amount":  45,
+        "shop_category":  "bakery",
+        "categories":  [
+                           "bakery"
+                       ],
+        "image":  [
+                      "/bakeryImages/bakery12.png"
+                  ],
+        "rating":  4.7,
+        "sales":  40,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    },
+    {
+        "originalId":  "demo-bakery-005",
+        "title":  "Demo Bakery Product 5",
+        "description":  "Synthetic EasyShop demonstration product for development and integration testing.",
+        "price":  11.99,
+        "oldPrice":  14.39,
+        "amount":  50,
+        "shop_category":  "bakery",
+        "categories":  [
+                           "bakery"
+                       ],
+        "image":  [
+                      "/bakeryImages/bakery13.png"
+                  ],
+        "rating":  5,
+        "sales":  50,
+        "unit_of_measure":  "piece",
+        "colors":  [
+
+                   ],
+        "sizes":  [
+
+                  ]
+    }
+]

@@ -1,0 +1,31 @@
+services:
+  mongodb:
+    image: easyshop-mongodb:8.0.40-hardened-r2
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --auth
+      - --keyFile
+      - /keyfile/mongodb-keyfile
+    volumes:
+      - mongodb-keyfile:/keyfile:ro
+
+  app:
+    environment:
+      MONGODB_URI: ${MONGODB_URI:?MongoDB connection required}
+    depends_on: !override
+      mongodb:
+        condition: service_healthy
+
+  mongodb-init:
+    profiles:
+      - bootstrap-only
+
+volumes:
+  mongodb-keyfile:
+    external: true
+    name: easyshop-azure_mongodb-keyfile

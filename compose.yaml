@@ -1,0 +1,102 @@
+name: easyshop-azure
+
+services:
+  mongodb:
+    image: mongo:8.0
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - easyshop-network
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  mongodb-init:
+    image: mongo:8.0
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      - easyshop-network
+    entrypoint:
+      - mongosh
+      - --host
+      - mongodb:27017
+      - --quiet
+      - --eval
+      - |
+        try {
+          rs.status();
+        } catch (e) {
+          if (e.code === 94) {
+            rs.initiate({
+              _id: "rs0",
+              members: [
+                {_id: 0, host: "mongodb:27017"}
+              ]
+            });
+          } else {
+            throw e;
+          }
+        }
+        for (let i = 0; i < 60; i++) {
+          if (db.hello().isWritablePrimary) quit(0);
+          sleep(1000);
+        }
+        quit(1);
+
+  app:
+    image: easyshop-azure:1.0.2
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      mongodb-init:
+        condition: service_completed_successfully
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      MONGODB_URI: mongodb://mongodb:27017/easyshop?replicaSet=rs0
+    restart: unless-stopped
+    init: true
+    mem_limit: 768m
+    cpus: 2.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - easyshop-network
+
+networks:
+  easyshop-network:
+    driver: bridge
+
+volumes:
+  mongodb-data:
