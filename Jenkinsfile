@@ -9,20 +9,39 @@ pipeline {
         buildDiscarder(logRotator(numToKeepStr: '10'))
     }
 
+    parameters {
+        booleanParam(
+            name: 'PUBLISH_IMAGE',
+            defaultValue: false,
+            description: 'Publish verified image to Azure ACR'
+        )
+    }
+
     environment {
         CI = 'true'
         NEXT_TELEMETRY_DISABLED = '1'
+
         ACR_NAME = 'acreasyshop1d6f00be6344'
         ACR_LOGIN_SERVER = 'acreasyshop1d6f00be6344.azurecr.io'
+
         AZURE_CLIENT_ID = 'f5a772cd-aa7f-4238-a016-f74dfa61faa4'
+
         IMAGE_REPOSITORY = 'easyshop/app'
+
         NODE_IMAGE = 'node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202'
     }
 
     stages {
-        stage('Checkout') {
+
+        stage('Cleanup Workspace') {
             steps {
                 deleteDir()
+                echo 'WORKSPACE_CLEANUP_PASS'
+            }
+        }
+
+        stage('Clone Repository') {
+            steps {
                 checkout scm
 
                 script {
@@ -31,15 +50,22 @@ pipeline {
                         returnStdout: true
                     ).trim()
 
-                    env.IMAGE_TAG = "${env.GIT_SHA}-${env.BUILD_NUMBER}"
+                    env.IMAGE_TAG =
+                        "${env.GIT_SHA}-${env.BUILD_NUMBER}"
 
-                    env.IMAGE_REF = "${env.ACR_LOGIN_SERVER}/${env.IMAGE_REPOSITORY}:${env.IMAGE_TAG}"
+                    env.IMAGE_REF =
+                        "${env.ACR_LOGIN_SERVER}/${env.IMAGE_REPOSITORY}:${env.IMAGE_TAG}"
                 }
 
                 sh '''
                     set -eu
+
                     mkdir -p reports
-                    git rev-parse HEAD > reports/git-commit.txt
+
+                    git rev-parse HEAD \
+                        > reports/git-commit.txt
+
+                    echo "SOURCE_CHECKOUT_PASS"
                 '''
             }
         }
@@ -51,7 +77,8 @@ pipeline {
 
                     test "$(id -un)" = "jenkins"
 
-                    docker info --format '{{json .SecurityOptions}}' |
+                    docker info \
+                        --format '{{json .SecurityOptions}}' |
                         grep -q 'name=rootless'
 
                     test ! -w /var/run/docker.sock
@@ -66,6 +93,8 @@ pipeline {
 
                     df -h /
                     free -h
+
+                    echo "ENVIRONMENT_VERIFICATION_PASS"
                 '''
             }
         }
@@ -80,17 +109,21 @@ pipeline {
                         --report-format json \
                         --report-path reports/gitleaks.json \
                         .
+
+                    echo "SECRET_SCANNING_PASS"
                 '''
             }
         }
 
-        stage('Application Quality Gates') {
+        stage('Install Dependencies') {
             steps {
                 sh '''
                     set -eu
 
                     docker run --rm \
                         --user 0:0 \
+                        --cpus=3 \
+                        --memory=6g \
                         -e CI=true \
                         -e NEXT_TELEMETRY_DISABLED=1 \
                         -v "$WORKSPACE:/workspace" \
@@ -99,21 +132,85 @@ pipeline {
                         sh -ec '
                             node --version
                             npm --version
-
                             npm ci --no-audit --no-fund
+                        '
 
-                            npm audit --audit-level=high --json \
+                    echo "DEPENDENCY_INSTALLATION_PASS"
+                '''
+            }
+        }
+
+        stage('Dependency Audit') {
+            steps {
+                sh '''
+                    set -eu
+
+                    docker run --rm \
+                        --user 0:0 \
+                        --cpus=2 \
+                        --memory=3g \
+                        -v "$WORKSPACE:/workspace" \
+                        -w /workspace \
+                        "$NODE_IMAGE" \
+                        sh -ec '
+                            npm audit \
+                                --audit-level=high \
+                                --json \
                                 > reports/npm-audit.json
+                        '
 
-                            npx --no-install tsc --noEmit
+                    echo "DEPENDENCY_AUDIT_PASS"
+                '''
+            }
+        }
 
+        stage('Lint and Type Check') {
+            steps {
+                sh '''
+                    set -eu
+
+                    docker run --rm \
+                        --user 0:0 \
+                        --cpus=3 \
+                        --memory=6g \
+                        -e CI=true \
+                        -v "$WORKSPACE:/workspace" \
+                        -w /workspace \
+                        "$NODE_IMAGE" \
+                        sh -ec '
+                            npm run lint
+                            npm run typecheck
+                        '
+
+                    echo "CODE_QUALITY_PASS"
+                '''
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                sh '''
+                    set -eu
+
+                    docker run --rm \
+                        --user 0:0 \
+                        --cpus=3 \
+                        --memory=6g \
+                        -e CI=true \
+                        -v "$WORKSPACE:/workspace" \
+                        -w /workspace \
+                        "$NODE_IMAGE" \
+                        sh -ec '
                             npm run test:unit -- \
+                                --maxWorkers=2 \
                                 --reporter=default \
                                 --reporter=junit \
                                 --outputFile=reports/unit-tests.xml
-                            test -s reports/unit-tests.xml
+
                             test -s reports/unit-tests.xml
                         '
+
+                    echo "UNIT_TESTS_PASS"
                 '''
             }
 
@@ -121,13 +218,13 @@ pipeline {
                 always {
                     junit(
                         testResults: 'reports/unit-tests.xml',
-                        allowEmptyResults: true
+                        allowEmptyResults: false
                     )
                 }
             }
         }
 
-        stage('Build Application Image') {
+        stage('Build Main App Image') {
             steps {
                 sh '''
                     set -eu
@@ -140,11 +237,56 @@ pipeline {
 
                     docker image inspect "$IMAGE_REF" \
                         > reports/image-inspect.json
+
+                    echo "APPLICATION_IMAGE_BUILD_PASS"
                 '''
             }
         }
 
-        stage('Container Security Gate') {
+        stage('Image Runtime Verification') {
+            steps {
+                sh '''
+                    set -eu
+
+                    test "$(docker image inspect \
+                        --format '{{.Os}}/{{.Architecture}}' \
+                        "$IMAGE_REF")" = "linux/amd64"
+
+                    docker run --rm \
+                        --network none \
+                        --read-only \
+                        --cap-drop ALL \
+                        --security-opt no-new-privileges \
+                        --entrypoint /nodejs/bin/node \
+                        "$IMAGE_REF" \
+                        -e '
+                            const fs = require("node:fs");
+                            const assert = require("node:assert/strict");
+
+                            assert.equal(process.getuid(), 1001);
+                            assert.equal(process.getgid(), 1001);
+
+                            assert.ok(
+                                fs.existsSync("/app/server.js")
+                            );
+
+                            console.log(JSON.stringify({
+                                status: "PASS",
+                                node: process.version,
+                                uid: process.getuid(),
+                                gid: process.getgid(),
+                                serverEntry: "/app/server.js"
+                            }));
+                        ' > reports/runtime-verification.json
+
+                    cat reports/runtime-verification.json
+
+                    echo "IMAGE_RUNTIME_VERIFICATION_PASS"
+                '''
+            }
+        }
+
+        stage('Security Scan with Trivy') {
             steps {
                 sh '''
                     set -eu
@@ -168,22 +310,43 @@ pipeline {
                         --output reports/trivy-secrets.json \
                         "$IMAGE_REF"
 
-                    trivy image \
-                        --image-src docker \
-                        --scanners secret \
-                        --exit-code 1 \
-                        --timeout 15m \
-                        --format json \
-                        --output reports/trivy-secrets.json \
-                        "$IMAGE_REF"
-
                     echo "CONTAINER_SECURITY_GATE_PASS"
                 '''
             }
         }
 
-        stage('Publish to Azure Container Registry') {
+        stage('Generate SBOM') {
             steps {
+                sh '''
+                    set -eu
+
+                    trivy image \
+                        --image-src docker \
+                        --format cyclonedx \
+                        --timeout 15m \
+                        --output reports/sbom.cyclonedx.json \
+                        "$IMAGE_REF"
+
+                    test -s reports/sbom.cyclonedx.json
+
+                    echo "SBOM_GENERATION_PASS"
+                '''
+            }
+        }
+
+        stage('Push Docker Image to ACR') {
+            when {
+                expression {
+                    return params.PUBLISH_IMAGE
+                }
+            }
+
+            steps {
+                input(
+                    message: 'Publish this verified image to Azure ACR?',
+                    ok: 'Approve ACR Publish'
+                )
+
                 sh '''
                     set -eu
                     set +x
@@ -200,7 +363,9 @@ pipeline {
                         az account clear \
                             >/dev/null 2>&1 || true
 
-                        rm -rf -- "$AZURE_CONFIG_DIR" "$DOCKER_CONFIG"
+                        rm -rf -- \
+                            "$AZURE_CONFIG_DIR" \
+                            "$DOCKER_CONFIG"
                     }
 
                     trap cleanup EXIT
@@ -243,6 +408,52 @@ pipeline {
                         > reports/published-image.txt
 
                     echo "ACR_IMAGE_PUBLISH_PASS"
+                '''
+            }
+        }
+
+        stage('Verify Published Image') {
+            when {
+                expression {
+                    return params.PUBLISH_IMAGE
+                }
+            }
+
+            steps {
+                sh '''
+                    set -eu
+                    set +x
+
+                    umask 077
+
+                    export AZURE_CONFIG_DIR="$(mktemp -d)"
+
+                    cleanup() {
+                        az account clear \
+                            >/dev/null 2>&1 || true
+
+                        rm -rf -- "$AZURE_CONFIG_DIR"
+                    }
+
+                    trap cleanup EXIT
+
+                    az login \
+                        --identity \
+                        --client-id "$AZURE_CLIENT_ID" \
+                        --output none
+
+                    digest=$(az acr repository show \
+                        --name "$ACR_NAME" \
+                        --image "$IMAGE_REPOSITORY:$IMAGE_TAG" \
+                        --query digest \
+                        --output tsv)
+
+                    expected="${ACR_LOGIN_SERVER}/${IMAGE_REPOSITORY}@${digest}"
+
+                    test "$(cat reports/published-image.txt)" \
+                        = "$expected"
+
+                    echo "ACR_DIGEST_VERIFICATION_PASS"
                 '''
             }
         }
